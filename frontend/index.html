@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>Kochi Maritime Commute Forecaster · Chart 0484</title>
+  <meta name="description" content="Monsoon tide, rainfall and flood-safe commute routing chart for Kochi, with an offline squall mode." />
+  <meta name="theme-color" content="#101010" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="chart-head">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>KOCHI MARITIME COMMUTE FORECASTER</h1>
+        <p class="brand-sub">SURGE ROUTING CHART · VEMBANAD APPROACHES · KERALA</p>
+      </div>
+    </div>
+    <dl class="chart-meta">
+      <div><dt>CHART</dt><dd>0484</dd></div>
+      <div><dt>SCALE</dt><dd>1:25 000</dd></div>
+      <div><dt>DATUM</dt><dd>MLLW</dd></div>
+      <div><dt>LINK</dt><dd id="network-mode" data-mode="online">ONLINE</dd></div>
+    </dl>
+  </header>
+
+  <div class="chart-tools">
+    <button id="diagnostics-toggle" type="button" class="btn btn-tool">[DIAGNOSTICS]</button>
+    <button id="demo-toggle" type="button" class="btn btn-tool">[JUDGE DEMO]</button>
+    <span class="tool-hint">90 S MONSOON WALKTHROUGH · SUBTITLED · SCRIPTED</span>
+  </div>
+
+  <p id="degraded-banner" class="banner" hidden>
+    DEGRADED · CACHED READINGS — upstream tide/rainfall feed unreachable
+  </p>
+  <p id="sync-status" class="sync-status" role="status" aria-live="polite" hidden></p>
+  <div id="sluice-bar" class="sluice-bar" role="status" aria-live="polite" hidden>
+    <span class="sluice-tag">TIDAL SLUICE</span>
+    <span id="sluice-label" class="sluice-label">MULLASSERY CANAL</span>
+    <span id="sluice-time" class="sluice-time">-- MIN</span>
+  </div>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="query-title">
+      <h2 id="query-title" class="panel-title">01 · COMMUTER QUERY</h2>
+
+      <form id="query-form" class="query-form" autocomplete="off">
+        <label for="origin">ORIGIN</label>
+        <input id="origin" name="origin" list="chart-nodes" value="Edappally" spellcheck="false" />
+        <label for="destination">DESTINATION</label>
+        <input id="destination" name="destination" list="chart-nodes" value="Thevara" spellcheck="false" />
+        <label for="vehicle">VEHICLE WADING LIMIT</label>
+        <select id="vehicle" name="vehicle" class="vehicle-select">
+          <option value="suv" selected>SUV / BUS · 550 MM</option>
+          <option value="sedan">SEDAN · 260 MM</option>
+          <option value="hatchback">HATCHBACK · 220 MM</option>
+          <option value="scooter">EV SCOOTER · 150 MM</option>
+        </select>
+        <p id="clearance-note" class="clearance-note">EXHAUST / BATTERY SUBMERSION LIMIT · DRY EDGES ONLY</p>
+        <datalist id="chart-nodes">
+          <option value="Edappally"></option>
+          <option value="Kaloor"></option>
+          <option value="MG Road"></option>
+          <option value="South Railway Station"></option>
+          <option value="Marine Drive"></option>
+          <option value="Thevara"></option>
+          <option value="Vyttila"></option>
+          <option value="Kundannoor"></option>
+          <option value="Fort Kochi"></option>
+          <option value="Kakkanad"></option>
+        </datalist>
+        <button id="calc-route" type="submit" class="btn btn-primary">PLOT FLOOD-SAFE ROUTE</button>
+      </form>
+
+      <p id="route-status" class="status" role="status" aria-live="polite">AWAITING QUERY</p>
+
+      <h2 class="panel-title">02 · SURGE READINGS</h2>
+      <dl class="readings">
+        <div><dt>TIDE · COCHIN PORT</dt><dd id="tide-value">--.-- m</dd></div>
+        <div><dt>RAIN · 24 H</dt><dd id="rain-value">--.- mm</dd></div>
+        <div><dt>INTENSITY</dt><dd id="intensity-value">--.- mm/h</dd></div>
+        <div><dt>SURGE CLASS</dt><dd id="level-value">--</dd></div>
+      </dl>
+
+      <h2 class="panel-title">03 · ADVISORY</h2>
+      <p id="advisory-line" class="advisory">NO ROUTE PLOTTED</p>
+      <p id="multimodal-line" class="multimodal" hidden></p>
+      <ul id="avoided-list" class="avoided"></ul>
+      <p class="legend">
+        <span class="swatch" aria-hidden="true"></span> HAZARD VECTOR · RISK ≥ 0.70
+        <span class="legend-sep">/</span> HATCHED = IMPASSABLE
+      </p>
+      <p class="hazard-count">ORANGE VECTORS ON CHART: <strong id="hazard-count">0</strong></p>
+      <p class="hazard-count">VERIFIED FLOOD PINS: <strong id="pin-count">0</strong></p>
+      <button id="open-report" type="button" class="btn btn-report">REPORT FLOODING</button>
+
+      <h2 class="panel-title">04 · CIVIC HAZARD BRIEF</h2>
+      <div class="brief-actions">
+        <a id="download-pdf" class="btn" href="/api/v1/brief/pdf" download="kochi_hazard_brief.pdf">DOWNLOAD PDF LOG</a>
+        <button id="prep-whatsapp" type="button" class="btn">PREPARE WHATSAPP TEXT</button>
+      </div>
+      <pre id="whatsapp-preview" class="whatsapp" hidden></pre>
+    </section>
+
+    <section class="chart-wrap" aria-label="Maritime routing chart">
+      <div id="map" role="application" aria-label="Kochi surge routing chart"></div>
+      <svg id="squall-map" class="squall-map" role="img" aria-label="Offline vector routing chart"></svg>
+      <canvas id="twin-canvas" class="twin-canvas" aria-hidden="true"></canvas>
+      <div class="chart-titleblock" aria-hidden="true">
+        <span class="ctb-name">VEMBANAD APPROACHES</span>
+        <span class="ctb-meta">KOCHI · 9°59′N 76°17′E · SHEET 0484</span>
+      </div>
+      <p class="map-stamp">SOUNDINGS IN METRES · NOT FOR NAVIGATION</p>
+    </section>
+  </main>
+
+  <section class="board" aria-label="Field instruments">
+    <article class="panel" aria-labelledby="voice-title">
+      <h2 id="voice-title" class="panel-title">07 · VOICE CO-PILOT</h2>
+      <div class="instrument-row">
+        <button id="voice-start" type="button" class="btn">START MIC</button>
+        <button id="voice-interrupt" type="button" class="btn btn-hazard">BARGE-IN</button>
+        <span id="voice-mode" class="instrument-tag">LOCAL</span>
+      </div>
+      <canvas id="voice-wave" class="voice-wave" width="480" height="56" aria-label="Microphone waveform"></canvas>
+      <p id="voice-status" class="status" role="status" aria-live="polite">HANDS-FREE · EN / മലയാളം / MANGLISH</p>
+      <form id="voice-form" class="voice-form" autocomplete="off">
+        <label for="voice-text">SPOKEN OR TYPED COMMAND</label>
+        <div class="instrument-row">
+          <input id="voice-text" class="field" placeholder="Vyttila to Fort Kochi in a scooter" spellcheck="false" />
+          <button id="voice-send" type="submit" class="btn btn-primary">SEND</button>
+        </div>
+      </form>
+      <ol id="voice-transcript" class="voice-transcript" aria-live="polite"></ol>
+      <p class="instrument-note">PCM STREAMS TO THE BRIDGE · NEVER RECORDED OR STORED</p>
+    </article>
+
+    <article class="panel" aria-labelledby="acoustic-title">
+      <h2 id="acoustic-title" class="panel-title">08 · ACOUSTIC WATCH</h2>
+      <label class="switch" for="acoustic-toggle">
+        <input id="acoustic-toggle" type="checkbox" />
+        ON-DEVICE RAIN FFT + BAROMETER
+      </label>
+      <div class="meter" aria-hidden="true"><span id="acoustic-bar" class="meter-bar"></span></div>
+      <p id="acoustic-readout" class="readout">RAIN INDEX -- · PRESSURE Δ --</p>
+      <p id="acoustic-status" class="status" role="status" aria-live="polite">OFF · OPT IN TO DETECT CLOUDBURSTS</p>
+      <p class="instrument-note">FEATURE VECTORS ONLY · NO AUDIO LEAVES THE DEVICE</p>
+    </article>
+
+    <article class="panel" aria-labelledby="mesh-title">
+      <h2 id="mesh-title" class="panel-title">09 · BUCKET BRIGADE</h2>
+      <p id="mesh-status" class="status" role="status" aria-live="polite">QUEUE EMPTY</p>
+      <p class="readout">QUEUED DELTAS <strong id="mesh-count">0</strong> · SIGNED 60 BYTE PACKETS</p>
+      <p id="mesh-state" class="readout">RELAYED FLOOD STATE · NONE</p>
+      <div class="instrument-row">
+        <button id="mesh-flush" type="button" class="btn btn-primary">FLUSH TO /MESH/SYNC</button>
+      </div>
+      <details class="mesh-pair">
+        <summary>PAIR A NEARBY DEVICE (WEBRTC)</summary>
+        <textarea id="mesh-offer" class="field" rows="3" readonly placeholder="HOST OFFER APPEARS HERE"></textarea>
+        <button id="mesh-create-offer" type="button" class="btn">CREATE OFFER</button>
+        <textarea id="mesh-answer" class="field" rows="3" placeholder="PASTE PEER ANSWER"></textarea>
+        <button id="mesh-accept-answer" type="button" class="btn">ACCEPT ANSWER</button>
+      </details>
+      <p class="instrument-note">BROWSERS CANNOT ADVERTISE BLE · TAB + WEBRTC RELAY USED</p>
+    </article>
+
+    <article class="panel" aria-labelledby="camera-title">
+      <h2 id="camera-title" class="panel-title">10 · GAUGE VISION</h2>
+      <p id="camera-status" class="status" role="status" aria-live="polite">READING CAMERA SNAPSHOTS…</p>
+      <ul id="camera-feeds" class="camera-feeds"></ul>
+      <p class="readout">CHARTED GAUGES <strong id="camera-count">0</strong> · VISION JSON IN CM</p>
+      <div class="instrument-row">
+        <button id="camera-scan" type="button" class="btn btn-primary">SCAN FEEDS</button>
+        <button id="camera-refresh" type="button" class="btn">REFRESH</button>
+      </div>
+      <p class="instrument-note">FRAMES NEVER STORED · STAFF GAUGE TICKS ONLY · QA INGEST</p>
+    </article>
+
+    <article class="panel" aria-labelledby="sonar-title">
+      <h2 id="sonar-title" class="panel-title">11 · HYDRO-SONAR</h2>
+      <p id="sonar-status" class="status" role="status" aria-live="polite">IDLE · 18 KHZ CHIRP READY</p>
+      <p id="sonar-readout" class="readout">ECHO -- M · PHASE -- RAD · SNR -- DB</p>
+      <div class="instrument-row">
+        <label class="sonar-label" for="sonar-type">OBSTACLE</label>
+        <select id="sonar-type" class="field">
+          <option value="pothole">POTHOLE</option>
+          <option value="manhole" selected>MANHOLE</option>
+          <option value="debris">DEBRIS</option>
+        </select>
+        <button id="sonar-ping" type="button" class="btn btn-hazard">PING WATER</button>
+      </div>
+      <p class="instrument-note">EARPHONES · AUDIBLE CHIRP · ONLY THE ECHO SUMMARY LEAVES</p>
+    </article>
+
+    <article class="panel" aria-labelledby="twin-title">
+      <h2 id="twin-title" class="panel-title">12 · DIGITAL TWIN</h2>
+      <p id="twin-status" class="status" role="status" aria-live="polite">TWIN · SYNCING FORECAST…</p>
+      <p id="twin-readout" class="readout">T+00 MIN · CREST -- · CANAL HEAD --</p>
+      <input id="twin-minute" class="twin-range" type="range" min="0" max="45" step="1" value="0" aria-label="Flood forecast minute" />
+      <div class="twin-scale" aria-hidden="true"><span>T+0</span><span>T+15</span><span>T+30</span><span>T+45</span></div>
+      <div class="instrument-row">
+        <button id="twin-play" type="button" class="btn btn-primary">PLAY 45 MIN</button>
+      </div>
+      <p class="instrument-note">PROPAGATION VECTORS · LIVE TIDE + BACKFLOW · 5 MIN STEPS</p>
+    </article>
+  </section>
+
+  <section id="drawer" class="drawer" aria-labelledby="drawer-title">
+    <h2 id="drawer-title" class="panel-title">05 · FALLBACK TRANSIT TIMINGS</h2>
+    <p class="drawer-note" id="timing-source">STATIC FALLBACK TIMETABLE · VERIFY BEFORE DEPARTURE</p>
+    <div class="drawer-grid">
+      <div>
+        <h3 class="drawer-sub">KSRTC LOW FLOOR · EDAPPALLY → THEVARA</h3>
+        <table class="timetable">
+          <thead><tr><th>DEP</th><th>ARR</th><th>WAIT</th><th>STATUS</th></tr></thead>
+          <tbody id="ksrtc-body"><tr class="empty"><td colspan="4">AWAITING ROUTE</td></tr></tbody>
+        </table>
+      </div>
+      <div>
+        <h3 class="drawer-sub">WATER METRO · THEVARA → ERNAKULAM JETTY</h3>
+        <table class="timetable">
+          <thead><tr><th>DEP</th><th>ARR</th><th>WAIT</th><th>STATUS</th></tr></thead>
+          <tbody id="metro-body"><tr class="empty"><td colspan="4">AWAITING ROUTE</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <aside id="diagnostics" class="diag" hidden aria-label="Diagnostics HUD">
+    <div class="diag-head">
+      <span class="diag-tag">[DIAGNOSTICS]</span>
+      <button id="diag-close" class="diag-x" type="button" aria-label="Close diagnostics">X</button>
+    </div>
+    <dl class="diag-grid">
+      <div><dt>CHART FPS</dt><dd id="diag-fps">--</dd></div>
+      <div><dt>FRAME MAX</dt><dd id="diag-frame">--</dd></div>
+      <div><dt>ECHO SNR</dt><dd id="diag-snr">--</dd></div>
+      <div><dt>VOICE RTT</dt><dd id="diag-voice">--</dd></div>
+      <div><dt>MIC 18 KHZ</dt><dd id="diag-mic">--</dd></div>
+      <div><dt>VISION OCR</dt><dd id="diag-vision">--</dd></div>
+    </dl>
+    <div class="instrument-row">
+      <button id="diag-calibrate" class="btn" type="button">CALIBRATE MIC</button>
+      <button id="diag-benchmark" class="btn" type="button">GRADE OCR</button>
+    </div>
+    <p id="diag-note" class="diag-note">RAF FPS · WEB AUDIO SNR · VOICE RTT</p>
+  </aside>
+
+  <section id="demo-layer" class="demo-layer" hidden aria-label="Judge demo subtitles">
+    <div class="demo-head">
+      <span id="demo-tag" class="demo-tag">JUDGE DEMO · READY</span>
+      <span id="demo-clock" class="demo-clock">00:00</span>
+      <button id="demo-stop" class="btn btn-tool" type="button">STOP</button>
+    </div>
+    <p id="demo-title" class="demo-title">MONSOON CRISIS · CHART 0484</p>
+    <p id="demo-subtitle" class="demo-subtitle">PRESS [JUDGE DEMO] TO RUN THE 90 SECOND WALKTHROUGH</p>
+    <div class="demo-progress" aria-hidden="true"><span id="demo-progress"></span></div>
+    <ol id="demo-steps" class="demo-steps"></ol>
+  </section>
+
+  <div id="report-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="report-title" tabindex="-1">
+      <div class="modal-head">
+        <h2 id="report-title">06 · FLOOD REPORT</h2>
+        <button id="close-report" class="modal-x" type="button" aria-label="Close flood report form">X</button>
+      </div>
+      <p class="modal-note">GPS + PHOTO REQUIRED · 2 CORROBORATIONS RE-WEIGHT THE CORRIDOR</p>
+
+      <label for="report-reporter">CALLSIGN</label>
+      <input id="report-reporter" class="field" maxlength="40" value="commuter" spellcheck="false" />
+
+      <fieldset class="depth-group">
+        <legend>WATER DEPTH</legend>
+        <label class="depth-option"><input type="radio" name="depth" value="ankle" /><span>ANKLE · 15 CM</span></label>
+        <label class="depth-option"><input type="radio" name="depth" value="knee" checked /><span>KNEE · 40 CM</span></label>
+        <label class="depth-option"><input type="radio" name="depth" value="waist" /><span>WAIST · 75 CM</span></label>
+      </fieldset>
+
+      <div class="coord-row">
+        <div>
+          <label for="report-lat">GPS LAT</label>
+          <input id="report-lat" class="field" readonly aria-readonly="true" />
+        </div>
+        <div>
+          <label for="report-lon">GPS LON</label>
+          <input id="report-lon" class="field" readonly aria-readonly="true" />
+        </div>
+      </div>
+
+      <button id="locate-me" class="btn btn-block" type="button">LOCK GPS FIX</button>
+
+      <label for="report-photo">EVIDENCE PHOTO</label>
+      <label class="file-drop" for="report-photo">
+        <span class="file-drop-action">ATTACH EVIDENCE PHOTO</span>
+        <span id="photo-name" class="file-drop-name">NO FILE SELECTED</span>
+      </label>
+      <input id="report-photo" class="file-input" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" />
+
+      <p id="report-status" class="status" role="status" aria-live="polite">AWAITING REPORT</p>
+
+      <div class="modal-actions">
+        <button id="submit-report" class="btn btn-primary" type="button">TRANSMIT REPORT</button>
+        <button id="cancel-report" class="btn" type="button">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/offline-db.js"></script>
+  <script src="/engine.js"></script>
+  <script src="/offline.js"></script>
+  <script src="/app.js"></script>
+  <script src="/components/DigitalTwinTimeline.js"></script>
+  <script src="/demo.js"></script>
+  <script>
+    /* The field instruments are not on the critical path. Load them after the
+       chart paints, so a slow phone shows the query panel first. */
+    window.addEventListener("load", function () {
+      [
+        "/voice.js",
+        "/acoustic.js",
+        "/mesh.js",
+        "/gauges.js",
+        "/sonar.js",
+        "/diagnostics.js"
+      ].forEach(function (src) {
+        var script = document.createElement("script");
+        script.src = src;
+        document.body.appendChild(script);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Secrets and local state
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Databases and run state
+*.db
+*.db-journal
+*.sqlite3
+*.sqlite3-journal
+*.log
+*.pid
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Build output
+build/
+dist/
+*.whl
+
+# Screenshots and media that are generated, not authored
+screenshots/
+demo/*.webm
+demo/*-raw.mp4
+demo/kochi-tide-60fps-silent-src.mp4
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.freebuff/

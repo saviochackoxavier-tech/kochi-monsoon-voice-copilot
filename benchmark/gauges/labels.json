@@ -1,0 +1,63 @@
+{
+  "dataset": "kochi-staff-gauge-synthetic-v1",
+  "units": "cm",
+  "synthetic": true,
+  "note": "Deterministic renders of a painted staff gauge. Replace or extend with real camera frames before quoting an accuracy figure for real CCTV.",
+  "generated_by": "scripts/build_gauge_benchmark.py",
+  "frames": [
+    {
+      "file": "mullassery-sluice_clear.jpg",
+      "feed_id": "mullassery-sluice",
+      "water_depth_cm": 24.0,
+      "condition": "clear"
+    },
+    {
+      "file": "mullassery-sluice_night.jpg",
+      "feed_id": "mullassery-sluice",
+      "water_depth_cm": 24.0,
+      "condition": "night"
+    },
+    {
+      "file": "mullassery-sluice_rain.jpg",
+      "feed_id": "mullassery-sluice",
+      "water_depth_cm": 24.0,
+      "condition": "rain"
+    },
+    {
+      "file": "thevara-canal_clear.jpg",
+      "feed_id": "thevara-canal",
+      "water_depth_cm": 41.0,
+      "condition": "clear"
+    },
+    {
+      "file": "thevara-canal_night.jpg",
+      "feed_id": "thevara-canal",
+      "water_depth_cm": 41.0,
+      "condition": "night"
+    },
+    {
+      "file": "thevara-canal_rain.jpg",
+      "feed_id": "thevara-canal",
+      "water_depth_cm": 41.0,
+      "condition": "rain"
+    },
+    {
+      "file": "vyttila-underpass_clear.jpg",
+      "feed_id": "vyttila-underpass",
+      "water_depth_cm": 13.0,
+      "condition": "clear"
+    },
+    {
+      "file": "vyttila-underpass_night.jpg",
+      "feed_id": "vyttila-underpass",
+      "water_depth_cm": 13.0,
+      "condition": "night"
+    },
+    {
+      "file": "vyttila-underpass_rain.jpg",
+      "feed_id": "vyttila-underpass",
+      "water_depth_cm": 13.0,
+      "condition": "rain"
+    }
+  ]
+}

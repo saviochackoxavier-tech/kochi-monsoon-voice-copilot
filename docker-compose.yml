@@ -1,0 +1,76 @@
+name: kochi-forecaster
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kochi-forecaster:1.1.0
+    restart: unless-stopped
+    init: true
+    environment:
+      KOCHI_ENV: production
+      KOCHI_DB: /data/kochi.db
+      KOCHI_SIMULATION: "0"
+      KOCHI_SCHEDULER: "1"
+      KOCHI_REFRESH_INTERVAL_S: "3600"
+      KOCHI_CACHE_TTL_S: "120"
+      KOCHI_BREAKER_FAILURE_THRESHOLD: "4"
+      KOCHI_BREAKER_RECOVERY_S: "60"
+      KOCHI_UPSTREAM_RETRIES: "2"
+      KOCHI_UPSTREAM_TIMEOUT_S: "2.5"
+      KOCHI_WEBHOOK_SECRET: ${KOCHI_WEBHOOK_SECRET:-}
+      KOCHI_ADMIN_TOKEN: ${KOCHI_ADMIN_TOKEN:-}
+      KOCHI_IMD_TOKEN: ${KOCHI_IMD_TOKEN:-}
+      KOCHI_IMD_ENDPOINT: ${KOCHI_IMD_ENDPOINT:-https://api.imd.gov.in/api/v1/cityforecast}
+      KOCHI_IMD_STATION_ID: ${KOCHI_IMD_STATION_ID:-43353}
+      KOCHI_INCOIS_ENDPOINT: ${KOCHI_INCOIS_ENDPOINT:-}
+      KOCHI_INCOIS_API_KEY: ${KOCHI_INCOIS_API_KEY:-}
+      KOCHI_DRAINAGE_ENDPOINT: ${KOCHI_DRAINAGE_ENDPOINT:-}
+      KOCHI_DRAINAGE_TOKEN: ${KOCHI_DRAINAGE_TOKEN:-}
+      KOCHI_HAZARD_RATE_LIMIT: ${KOCHI_HAZARD_RATE_LIMIT:-6}
+      KOCHI_HAZARD_CLUSTER_RADIUS_M: ${KOCHI_HAZARD_CLUSTER_RADIUS_M:-150}
+      KOCHI_HAZARD_REPORT_TTL_S: ${KOCHI_HAZARD_REPORT_TTL_S:-1800}
+      KOCHI_ALERT_ON_REPORT: ${KOCHI_ALERT_ON_REPORT:-1}
+      KOCHI_ALERT_COOLDOWN_S: ${KOCHI_ALERT_COOLDOWN_S:-900}
+      KOCHI_ALERT_TIMEOUT_S: ${KOCHI_ALERT_TIMEOUT_S:-2.0}
+      KOCHI_ALERT_MAX_ATTEMPTS: ${KOCHI_ALERT_MAX_ATTEMPTS:-2}
+      KOCHI_ALERT_WEBHOOK_URL: ${KOCHI_ALERT_WEBHOOK_URL:-}
+      KOCHI_ALERT_WEBHOOK_TOKEN: ${KOCHI_ALERT_WEBHOOK_TOKEN:-}
+      KOCHI_TWILIO_ACCOUNT_SID: ${KOCHI_TWILIO_ACCOUNT_SID:-}
+      KOCHI_TWILIO_AUTH_TOKEN: ${KOCHI_TWILIO_AUTH_TOKEN:-}
+      KOCHI_TWILIO_WHATSAPP_FROM: ${KOCHI_TWILIO_WHATSAPP_FROM:-}
+      KOCHI_TELEGRAM_BOT_TOKEN: ${KOCHI_TELEGRAM_BOT_TOKEN:-}
+      PORT: "8080"
+      WEB_CONCURRENCY: "2"
+      FORWARDED_ALLOW_IPS: "127.0.0.1"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - kochi-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx,sys; sys.exit(0 if httpx.get('http://127.0.0.1:8080/health', timeout=2).status_code == 200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  kochi-data:
+    name: kochi-forecaster-data

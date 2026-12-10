@@ -1,0 +1,29 @@
+# Render blueprint: one free Docker web service, no card, no API key.
+# Deploy: push this repository, then New > Blueprint and pick this file.
+services:
+  - type: web
+    name: kochi-tide-forecaster
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: KOCHI_ENV
+        value: production
+      # Judges land on the scripted walkthrough. Demo values are synthetic and
+      # the walkthrough labels them as such on screen.
+      - key: KOCHI_DEMO
+        value: "1"
+      - key: KOCHI_SIMULATION
+        value: "0"
+      - key: KOCHI_SCHEDULER
+        value: "0"
+      - key: KOCHI_DB
+        value: /tmp/kochi.db
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # GEMINI_API_KEY is deliberately absent. Without it the app runs on the
+      # seeded baseline and the voice panel says the live model is not wired.
+      # Set it in the Render dashboard as a secret if the grader supplies one.
