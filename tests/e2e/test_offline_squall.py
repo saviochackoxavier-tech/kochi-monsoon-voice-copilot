@@ -92,7 +92,11 @@ def test_offline_squall_mode_stitches_water_metro_and_matches_server(api, browse
         assert "WATER METRO" in line
         assert "CROSSING 18 MIN" in line
         assert "WAIT 10 MIN" in line
-        assert "AMPHIBIOUS PONTOON HOP ACTIVE" in page.text_content("#route-status").upper()
+        page.wait_for_function(
+            "() => document.querySelector('#route-status').textContent.toUpperCase()"
+            ".includes('AMPHIBIOUS PONTOON HOP ACTIVE')",
+            timeout=15000,
+        )
 
         # Server/engine parity on the same corridor and vehicle.
         expected = api.get(

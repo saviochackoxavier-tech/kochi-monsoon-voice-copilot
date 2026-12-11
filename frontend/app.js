@@ -673,13 +673,19 @@
           reject(new Error("EVIDENCE PHOTO COULD NOT BE DECODED"));
         };
         image.onload = function () {
-          var max = 720;
-          var scale = Math.min(1, max / Math.max(image.width || 1, image.height || 1));
-          var canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round((image.width || 1) * scale));
-          canvas.height = Math.max(1, Math.round((image.height || 1) * scale));
-          canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.72));
+          // A throw here would leave the promise pending and the form silent,
+          // so every canvas step has to settle the photo or reject it.
+          try {
+            var max = 720;
+            var scale = Math.min(1, max / Math.max(image.width || 1, image.height || 1));
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((image.width || 1) * scale));
+            canvas.height = Math.max(1, Math.round((image.height || 1) * scale));
+            canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          } catch (error) {
+            reject(new Error("EVIDENCE PHOTO COULD NOT BE COMPRESSED"));
+          }
         };
         image.src = reader.result;
       };
