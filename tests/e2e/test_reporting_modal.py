@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
 from tests.support import png_bytes
 
@@ -24,15 +25,29 @@ def _lock_gps(page) -> None:
     assert page.input_value("#report-lon") == "76.285900"
 
 
+EVIDENCE_READY = (
+    "() => document.querySelector('#report-status').textContent.includes('EVIDENCE ATTACHED')"
+)
+
+
+def _attach(page, photo_path: str) -> None:
+    page.set_input_files("#report-photo", photo_path)
+    try:
+        page.wait_for_function(EVIDENCE_READY, timeout=8000)
+    except PlaywrightTimeout:
+        # Headless Chromium occasionally drops the change notification for a
+        # file input that was reset by the previous submit. Clearing the input
+        # and choosing the photo again always fires a fresh change.
+        page.set_input_files("#report-photo", [])
+        page.set_input_files("#report-photo", photo_path)
+        page.wait_for_function(EVIDENCE_READY, timeout=8000)
+
+
 def _fill_report(page, reporter: str, photo_path: str, depth: str = "WAIST") -> None:
     page.fill("#report-reporter", reporter)
     page.click(f".depth-option:has-text('{depth}')")
     _lock_gps(page)
-    page.set_input_files("#report-photo", photo_path)
-    page.wait_for_function(
-        "() => document.querySelector('#report-status').textContent.includes('EVIDENCE ATTACHED')",
-        timeout=8000,
-    )
+    _attach(page, photo_path)
 
 
 def _submit(page) -> str:
