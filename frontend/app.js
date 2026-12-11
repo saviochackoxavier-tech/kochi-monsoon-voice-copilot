@@ -99,6 +99,12 @@
     if (mode === "online") {
       sync.hidden = true;
       sync.textContent = "";
+      // Drop any marks the SVG fallback drew during a squall: the live map
+      // draws the same lines, and two copies would double every count.
+      var squall = el("squall-map");
+      if (squall) {
+        squall.textContent = "";
+      }
       return;
     }
     sync.hidden = false;
@@ -278,14 +284,63 @@
     L.control.zoom({ position: "bottomright" }).addTo(state.map);
     drawChartFurniture(state.map);
     state.layers = L.layerGroup().addTo(state.map);
+    watchMapSize();
+  }
+
+  function watchMapSize() {
+    // Leaflet caches the container size at init. The chart row can grow a few
+    // pixels after that (readouts settle), and the map then projects on a size
+    // the reader never sees; a later resize event would shift the whole chart.
+    // Re-measure as soon as the container really changes.
+    if (!state.map || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    if (state.mapResizeObserver) {
+      state.mapResizeObserver.disconnect();
+    }
+    var pending = null;
+    var settle = function () {
+      pending = null;
+      if (!state.map) {
+        return;
+      }
+      state.map.invalidateSize({ animate: false, pan: false });
+      if (window.KochiTwin) {
+        // The twin canvas draws in container pixels: re-project it too.
+        window.KochiTwin.state.drawKey = null;
+        window.KochiTwin.draw();
+      }
+    };
+    var schedule = function () {
+      if (pending) {
+        return;
+      }
+      pending = window.setTimeout(settle, 120);
+    };
+    state.mapResizeObserver = new ResizeObserver(schedule);
+    state.mapResizeObserver.observe(state.map.getContainer());
+    // The first measure can land before the chart row reaches its final
+    // height; re-measure once the frame and the fonts have settled.
+    window.requestAnimationFrame(settle);
+    if (window.document.fonts && window.document.fonts.ready) {
+      window.document.fonts.ready.then(settle).catch(function () {});
+    }
+    window.addEventListener("load", settle);
   }
 
   function renderMatrix(matrix) {
     if (!state.map || !state.layers) {
       return;
     }
-    state.layers.clearLayers();
     var features = matrix.features || [];
+    // A poll that returns the same marks must not rebuild the SVG layer: a
+    // redraw re-antialiases every stroke, and the chart must hold still.
+    var signature = JSON.stringify(features);
+    if (signature === state.matrixSignature) {
+      return;
+    }
+    state.matrixSignature = signature;
+    state.layers.clearLayers();
     var hazardCount = 0;
     var bounds = [];
 
@@ -573,6 +628,9 @@
 
   function closeReport() {
     el("report-modal").hidden = true;
+    if (window.KochiTwin) {
+      window.KochiTwin.draw();
+    }
   }
 
   function setCoords(lat, lon) {

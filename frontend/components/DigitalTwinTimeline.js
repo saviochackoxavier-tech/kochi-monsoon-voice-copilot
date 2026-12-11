@@ -157,6 +157,12 @@
     if (!canvas) {
       return;
     }
+    // The report form covers the chart; hold the last frame while it is open
+    // so the marks under the reader do not move mid-form.
+    var modal = document.getElementById("report-modal");
+    if (modal && !modal.hidden) {
+      return;
+    }
     var nodes = graphNodes();
     if (!nodes) {
       scheduleDraw();
@@ -180,6 +186,25 @@
       // No frame yet: keep the last drawing instead of flashing the map.
       return;
     }
+    // Repaint only when the picture really changes. A quiet refresh that moves
+    // a crest by a fraction of a millimetre must not redraw the chart.
+    var key = [
+      Math.round(state.minute * 10),
+      Math.round(width),
+      Math.round(height),
+      frame.lower.crest.node,
+      Math.round(frame.lower.crest.depth_mm * 2),
+      Object.keys(frame.depths).sort().map(function (name) {
+        return name + ":" + Math.round(frame.depths[name] * 2);
+      }).join(","),
+      (frame.lower.vectors || []).map(function (vector) {
+        return vector.node + ">" + vector.to_node + ":" + Math.round(vector.delta_mm * 2);
+      }).sort().join(","),
+    ].join("|");
+    if (key === state.drawKey) {
+      return;
+    }
+    state.drawKey = key;
 
     var ctx = canvas.getContext("2d");
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

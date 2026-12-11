@@ -13,6 +13,13 @@ var OFFLINE_TELEMETRY = {
   "/api/v1/twin/forecast": { offline: true, frames: [], vectors_total: 0 },
   "/api/v1/diagnostics": { offline: true, gemini: null, vision: null, voice: null, sonar: null, demo: null },
   "/api/v1/demo/script": { offline: true, steps: [], duration_ms: 90000 },
+  "/api/v1/hazards/clusters": { offline: true, confirmed: 0, clusters: [] },
+};
+// Readout panels the shell paints from the cached snapshot when a radio drop
+// races an in-flight refresh; a 4xx/5xx here would log a console error.
+var OFFLINE_READING_SECTIONS = {
+  "/api/v1/tide/live": "tide",
+  "/api/v1/rainfall/now": "rainfall",
 };
 var PRECACHE = [
   "/",
@@ -83,6 +90,18 @@ async function fetchAndStoreSnapshot() {
     },
   }));
   return KochiDB.storeSnapshot(payload);
+}
+
+async function cachedSnapshotPayload() {
+  var cached = await caches.match(SNAPSHOT_URL);
+  if (cached) {
+    try {
+      return await cached.json();
+    } catch (error) {
+      /* fall through to the IndexedDB copy */
+    }
+  }
+  return KochiDB.readSnapshot();
 }
 
 async function cachedSnapshotResponse() {
@@ -165,6 +184,14 @@ async function networkFirst(request, timeoutMs) {
     }
     if (OFFLINE_TELEMETRY[path]) {
       return jsonResponse(OFFLINE_TELEMETRY[path]);
+    }
+    var section = OFFLINE_READING_SECTIONS[path];
+    if (section) {
+      var snapshot = await cachedSnapshotPayload();
+      var reading = snapshot && snapshot[section] ? snapshot[section] : {};
+      return jsonResponse(
+        Object.assign({}, reading, { offline: true, degraded: true })
+      );
     }
     return jsonResponse({ detail: "offline and not cached" }, 503);
   }
