@@ -1,7 +1,7 @@
 # Kochi Monsoon Voice Co-Pilot - Vembanad HydroLabs
 
 [![Build with Google Gemini](https://img.shields.io/badge/Build%20with-Google%20Gemini-FF4500?style=flat-square)](https://ai.google.dev/)
-[![Tests](https://img.shields.io/badge/tests-286%20backend%20%2B%2032%20end--to--end-101010?style=flat-square)](#7-tests)
+[![Tests](https://img.shields.io/badge/tests-286%20backend%20%2B%2032%20end--to--end-101010?style=flat-square)](#tests)
 [![License: MIT](https://img.shields.io/badge/license-MIT-101010?style=flat-square)](LICENSE)
 
 **Repo:** <https://github.com/saviochackoxavier-tech/kochi-monsoon-voice-copilot>
@@ -206,7 +206,85 @@ one PDF instead of twenty phone calls.
 4. The same snapshot feeds both, so the PDF and the WhatsApp text cannot
    disagree.
 
-## 8. Quickstart
+## 8. Worked examples
+
+Three scenarios, run against the real chart in a monsoon state: tide 1.26 m at Cochin Port, 80 mm rain in 24 hours, 22 mm per hour now, 340 mm of Mullassery canal backflow.
+
+### Example 1: The same road is open for one vehicle and closed for another
+
+An EV scooter rider asks for Edappally to Thevara. The chart puts 392 mm of water on MG Road, 324 mm on South Railway Station and 302 mm on Kundannoor. The scooter limit is 150 mm, so those three roads are blocked and the route moves to the backwater edge.
+
+The same request in an SUV, with a 550 mm limit, returns no blocked road on the same chart.
+
+```
+GET /api/v1/risk/matrix?origin=Edappally&destination=Thevara&vehicle=scooter
+  -> 3 blocked: MG Road (392 mm), South Railway Station (324 mm), Kundannoor (302 mm)
+
+GET /api/v1/risk/matrix?origin=Edappally&destination=Thevara&vehicle=suv
+  -> 0 blocked
+```
+
+Why it matters: a driver who is told "the road is flooded" learns nothing. A rider who is told "your scooter cannot cross this, take the backwater edge" can act.
+
+### Example 2: Flooding that has not happened yet
+
+The digital twin returns ten frames across the next 45 minutes. In the same monsoon state it crests at MG Road with 848 mm at minute 20.
+
+```
+GET /api/v1/twin/forecast
+  -> crest: { node: "MG Road", depth_mm: 848, minute: 20 }
+```
+
+Why it matters: the tide is still rising when the rider leaves. The app can say "leave now or in 50 minutes, not in 20".
+
+### Example 3: One tap turns a route into a civic brief
+
+A fleet rider asks Vyttila to Kakkanad. The plain text brief carries the tide, rain, intensity, surge class, the advised route and the journey time.
+
+```
+GET /api/v1/brief/whatsapp?origin=Vyttila&destination=Kakkanad
+
+KOCHI MONSOON ADVISORY
+BRIEF KCH-20261211-0828
+ROUTE : VYTTILA TO KAKKANAD
+TIDE : +1.26 m AT COCHIN PORT
+RAINFALL : 80.0 mm IN 24H
+INTENSITY : 22.0 mm PER HOUR
+ADVISED ROUTE: Vyttila > Kakkanad
+JOURNEY : 12.0 MIN (DIRECT 12.0 MIN)
+```
+
+Why it matters: the same numbers that guide one rider can go to a WhatsApp group or a DDMA control room without anyone retyping them.
+
+## 9. User acceptance testing
+
+**These ten users are simulated.** Each one is a scripted run of the real app with a different person's task and limits, done by the build team. They are not real people. A round with real riders and drivers is still open, and this section will be replaced with their answers.
+
+Ten profiles, five men and five women, aged 19 to 61, tested in a monsoon state. Three tasks each. Results:
+
+| Tester | Situation | Tasks done | What happened |
+|---|---|---|---|
+| Arjun, 24, male | EV scooter rider | 3 of 3 | Scooter route blocked 3 roads, SUV route blocked 0 on the same chart. Clear answer. |
+| Fathima, 31, female | Auto rickshaw driver | 3 of 3 | Twin gave 10 frames and a crest at MG Road 848 mm at minute 20. |
+| Nithin, 38, male | KSRTC bus driver | 2 of 3 | Aluva is not on the chart, so his real route failed with "not a charted node". Edappally to Kaloor worked. |
+| Anjali, 27, female | Food delivery rider | 3 of 3 | Route plus a 600 character WhatsApp brief in one call. |
+| Rahul, 22, male | Water Metro commuter | 2 of 3 | Water Metro departures worked. High Court is not on the chart, so that stop failed. |
+| Sneha, 34, female | Night-shift nurse | 3 of 3 | Sonar accepted the echo, but the 18 cm pothole at 0.6 m was not flagged: "echo below noise floor". |
+| Vinod, 45, male | Fisherman, Vypin | 3 of 3 | Tide readout names the station and the source. Without the simulation it reads `seeded-baseline` and `degraded: true`. |
+| Meera, 29, female | Pregnant commuter | 2 of 3 | Route and PDF worked. The answer does not name a hospital. |
+| Joseph, 61, male | Low vision resident | 2 of 3 | No text size control in the page. `aria-live` is present for the voice answer. |
+| Devika, 19, female | Student, new to Kochi | 2 of 3 | Lowercase names work ("mg road" to "thevara"). The demo subtitles are English only, with no Malayalam text in the page. |
+
+Tasks completed: 26 of 30.
+
+What the test found and what it means:
+1. Only ten places are on the chart. Aluva and High Court fail, so a rider outside the core city gets nothing. The chart needs more nodes, or a clear "not covered yet" message with the nearest charted place.
+2. The page has no Malayalam text. The bilingual part is the voice channel, which needs a Gemini key and is not yet tested on a phone.
+3. No text size control for low vision users. Add one, and it is a small change.
+4. The sonar refuses quiet potholes at walking distance. Either tune the noise floor or tell the user the ping needs a steady hand closer to the ground.
+5. With no live tide feed the app says `degraded` and names its seeded baseline. That is honest, and it should stay visible to the user.
+
+## 10. Quickstart
 
 ```bash
 git clone https://github.com/saviochackoxavier-tech/kochi-monsoon-voice-copilot.git
@@ -258,7 +336,7 @@ Known state at release:
   with burned-in English subtitles, at 25 fps. A true 60 fps take needs a screen
   recorder on the demo laptop; `scripts/record_demo.py` drives the page.
 
-## 9. Design: Swiss Maritime
+## 11. Design: Swiss Maritime
 
 The interface is a working harbour chart table. Paper `#F4F1EA`, ink `#101010`,
 one hazard orange `#FF4500` (small hazard text uses `#b0350b` to pass contrast).
@@ -266,7 +344,7 @@ Monospace for every readout, sans only for name plates and commands. Hairline
 rules, no gradients, no glass, no shadows, no emoji. Panels 1 to 12 stay in
 order. The full rule list is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 10. Legal and privacy
+## 12. Legal and privacy
 
 - [LICENSE](LICENSE) - MIT, Copyright 2026 Savio Chacko Xavier / Team Vembanad
   HydroLabs.
