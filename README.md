@@ -6,6 +6,8 @@
 
 **Repo:** <https://github.com/saviochackoxavier-tech/kochi-monsoon-voice-copilot>
 
+**[90 second demo video](docs/demo/kochi-demo-1080p60.mp4)** - 1920x1080, 60 fps, silent, English subtitles.
+
 A bilingual (English, Malayalam, Manglish) voice-first coastal flood router for
 Kochi. You talk to it in the rain. It answers with a safe road, a Water Metro
 leg, or the truth: do not go.
