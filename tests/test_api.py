@@ -190,6 +190,33 @@ def test_brief_unknown_node(client) -> None:
     assert client.get("/api/v1/brief/whatsapp", params={"origin": "Nowhere"}).status_code == 400
 
 
+def test_brief_unknown_vehicle(client) -> None:
+    response = client.get("/api/v1/brief/whatsapp", params={"vehicle": "hovercraft"})
+    assert response.status_code == 400
+
+
+def test_brief_uses_the_same_route_as_the_chart(client) -> None:
+    inject(client)
+    params = {
+        "origin": "Edappally",
+        "destination": "Thevara",
+        "vehicle": "scooter",
+        "amphibious": "1",
+    }
+    matrix = client.get("/api/v1/risk/matrix", params=params)
+    assert matrix.status_code == 200
+    advisory = matrix.json()["properties"]["summary"]["advisory"]
+    assert advisory == "HYDRO-CLEARANCE DETOUR ACTIVE"
+
+    whatsapp = client.get("/api/v1/brief/whatsapp", params=params)
+    assert whatsapp.status_code == 200
+    assert "ADVISORY : " + advisory in whatsapp.text
+
+    pdf = client.get("/api/v1/brief/pdf", params=params)
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"] == "application/pdf"
+
+
 def test_upstream_timeout_falls_back_to_cache(client) -> None:
     inject(client, {**EXTREME, "upstream": "timeout"})
     tide = client.get("/api/v1/tide/live").json()

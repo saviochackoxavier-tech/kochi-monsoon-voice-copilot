@@ -384,6 +384,7 @@ async def run_tool(
             waterlogging=overlay,
             vehicle_id=chosen.id,
             amphibious=True,
+            backflow_mm=scenario.backflow_mm(),
         )
         payload = _route_payload(matrix, chosen)
         payload["tide_m"] = round(float(tide["water_level_m"]), 3)
@@ -420,6 +421,9 @@ async def run_tool(
             destination,
             _now(),
             waterlogging=overlay,
+            vehicle=str(arguments.get("vehicle") or vehicle),
+            amphibious=True,
+            backflow_mm=scenario.backflow_mm(),
         )
         return {
             "intent": "brief",

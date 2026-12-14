@@ -38,6 +38,7 @@ brief endpoint.
 - **Brief, 81-85 s.** The PDF shown is real output from
   `/api/v1/brief/pdf`, generated separately by replaying the same demo steps.
   It is not the download from the take, so the brief number and time differ.
-  Its route line can also differ from the chart, because the brief and the
-  chart compute the route separately.
+  Its route line differs from the chart in this film: the film was recorded
+  before the brief took the vehicle and canal state from the chart. The app now
+  passes both, so a new brief describes the route on screen.
 - **End card, 85-90 s.** This is a recording overlay, not an app screen.

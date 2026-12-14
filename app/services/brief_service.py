@@ -27,8 +27,14 @@ async def build_context(
     at: dt.datetime,
     *,
     waterlogging: Optional[Mapping[str, float]] = None,
+    vehicle: str = "any",
+    amphibious: bool = False,
+    backflow_mm: float = 0.0,
 ) -> Dict[str, Any]:
     tide, rain = await readings()
+    # The chart computes its route with a vehicle, the amphibious stitch and the
+    # live canal backflow.  The brief must pass the same three inputs, or the
+    # PDF can say "direct" while the chart draws a hydro-clearance detour.
     matrix = risk_service.build_matrix(
         origin,
         destination,
@@ -37,6 +43,9 @@ async def build_context(
         tide,
         rain,
         waterlogging=waterlogging,
+        vehicle_id=vehicle,
+        amphibious=amphibious,
+        backflow_mm=backflow_mm,
     )
     properties = matrix["properties"]
     summary = properties["summary"]

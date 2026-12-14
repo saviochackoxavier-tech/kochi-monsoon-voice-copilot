@@ -595,12 +595,17 @@ async def brief_pdf(
     origin: str = Query("Edappally", max_length=64),
     destination: str = Query("Thevara", max_length=64),
     at: str | None = Query(None),
+    vehicle: str = Query("any", min_length=1, max_length=32),
+    amphibious: bool = Query(False),
     session: Session = Depends(database.get_session),
 ) -> Response:
     try:
         graph.resolve_node(origin)
         graph.resolve_node(destination)
+        vehicles.resolve_vehicle(vehicle)
     except graph.UnknownNodeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except vehicles.UnknownVehicleError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     context = await brief_service.build_context(
@@ -608,6 +613,9 @@ async def brief_pdf(
         destination,
         _parse_at(at),
         waterlogging=_waterlogging_overlay(session),
+        vehicle=vehicle,
+        amphibious=amphibious,
+        backflow_mm=scenario.backflow_mm(),
     )
     payload = pdf_generator.build_pdf(context)
     filename = f"{context['brief_no']}.pdf"
@@ -627,12 +635,17 @@ async def brief_whatsapp(
     origin: str = Query("Edappally", max_length=64),
     destination: str = Query("Thevara", max_length=64),
     at: str | None = Query(None),
+    vehicle: str = Query("any", min_length=1, max_length=32),
+    amphibious: bool = Query(False),
     session: Session = Depends(database.get_session),
 ) -> PlainTextResponse:
     try:
         graph.resolve_node(origin)
         graph.resolve_node(destination)
+        vehicles.resolve_vehicle(vehicle)
     except graph.UnknownNodeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except vehicles.UnknownVehicleError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     context = await brief_service.build_context(
@@ -640,6 +653,9 @@ async def brief_whatsapp(
         destination,
         _parse_at(at),
         waterlogging=_waterlogging_overlay(session),
+        vehicle=vehicle,
+        amphibious=amphibious,
+        backflow_mm=scenario.backflow_mm(),
     )
     text = whatsapp_alert.build_whatsapp_text(context)
     return PlainTextResponse(text, headers=NO_STORE)

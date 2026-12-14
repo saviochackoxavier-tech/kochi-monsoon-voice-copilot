@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import datetime as dt
 import re
 import zlib
 
-from app.services import risk_service, transit_service
+from app.services import brief_service, risk_service, transit_service
 from hazard_brief import pdf_generator, whatsapp_alert
 
 
@@ -126,6 +127,55 @@ def test_whatsapp_handles_missing_payloads() -> None:
     assert "NO CHARTED ROUTE" in text
     assert "NONE REPORTED ON CHARTED NODES" in text
     assert "TIMETABLES UNAVAILABLE, CALL CONTROL" in text
+
+
+def test_brief_context_matches_the_chart_matrix(monkeypatch) -> None:
+    tide = {
+        "water_level_m": 1.26,
+        "predicted_level_m": 1.40,
+        "station": "Cochin Port",
+        "source": "synthetic-surge",
+        "degraded": False,
+    }
+    rainfall = {
+        "rainfall_24h_mm": 96.0,
+        "intensity_mm_per_hr": 18.0,
+        "station": "Ernakulam",
+        "source": "synthetic-surge",
+        "degraded": False,
+    }
+
+    async def fake_readings(lat: float = 9.97, lon: float = 76.29):
+        return tide, rainfall
+
+    monkeypatch.setattr(brief_service, "readings", fake_readings)
+    at = dt.datetime(2026, 6, 1, 7, 5, tzinfo=dt.timezone.utc)
+    context = asyncio.run(
+        brief_service.build_context(
+            "Edappally",
+            "Thevara",
+            at,
+            vehicle="scooter",
+            amphibious=True,
+            backflow_mm=340.0,
+        )
+    )
+    matrix = risk_service.build_matrix(
+        "Edappally",
+        "Thevara",
+        1.26,
+        96.0,
+        tide,
+        rainfall,
+        vehicle_id="scooter",
+        amphibious=True,
+        backflow_mm=340.0,
+    )
+    summary = matrix["properties"]["summary"]
+    assert summary["advisory"] == "HYDRO-CLEARANCE DETOUR ACTIVE"
+    assert context["summary"]["advisory"] == summary["advisory"]
+    assert context["summary"]["path"] == summary["path"]
+    assert context["summary"]["route_minutes"] == summary["route_minutes"]
 
 
 def test_sanitize_strips_markdown_and_blank_runs() -> None:

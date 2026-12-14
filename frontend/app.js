@@ -586,7 +586,14 @@
   /* -------------------------------------------------------------- brief */
 
   function briefQuery(origin, destination) {
-    return new URLSearchParams({ origin: origin, destination: destination, at: state.queryAt }).toString();
+    // Same inputs as routeQuery: a brief must describe the route on screen.
+    return new URLSearchParams({
+      origin: origin,
+      destination: destination,
+      at: state.queryAt,
+      vehicle: selectedVehicle(),
+      amphibious: "1",
+    }).toString();
   }
 
   async function prepareWhatsApp(origin, destination) {
