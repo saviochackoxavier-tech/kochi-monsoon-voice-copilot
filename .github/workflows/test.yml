@@ -29,7 +29,7 @@ jobs:
       - name: Install Chromium for Playwright
         run: python -m playwright install --with-deps chromium
 
-      - name: Backend tests (286)
+      - name: Backend tests (289)
         run: python -m pytest tests --ignore=tests/e2e -q -p no:cacheprovider
 
       - name: Browser tests (32)

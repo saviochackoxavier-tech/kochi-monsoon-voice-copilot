@@ -1,7 +1,7 @@
 # Kochi Monsoon Voice Co-Pilot - Vembanad HydroLabs
 
 [![Build with Google Gemini](https://img.shields.io/badge/Build%20with-Google%20Gemini-FF4500?style=flat-square)](https://ai.google.dev/)
-[![Tests](https://img.shields.io/badge/tests-286%20backend%20%2B%2032%20end--to--end-101010?style=flat-square)](#tests)
+[![Tests](https://img.shields.io/badge/tests-289%20backend%20%2B%2032%20end--to--end-101010?style=flat-square)](#tests)
 [![License: MIT](https://img.shields.io/badge/license-MIT-101010?style=flat-square)](LICENSE)
 
 **Repo:** <https://github.com/saviochackoxavier-tech/kochi-monsoon-voice-copilot>
@@ -11,6 +11,19 @@
 A bilingual (English, Malayalam, Manglish) voice-first coastal flood router for
 Kochi. You talk to it in the rain. It answers with a safe road, a Water Metro
 leg, or the truth: do not go.
+
+## Judge path (about 5 minutes)
+
+There is no public host. Run the app on your own machine; it needs no key.
+
+1. Start the server with the [Quickstart](#10-quickstart) and open
+   <http://127.0.0.1:8099>.
+2. Press **[JUDGE DEMO]** on the chart. The 90-second scripted walkthrough runs
+   with subtitles: voice route, gauge read, sonar, digital twin and civic brief.
+3. After the film, click around the same chart yourself: change the vehicle in
+   panel 04 and watch the route and the advisory change on the same water.
+4. Short on time? Watch the **[90 second demo video](docs/demo/kochi-demo-1080p60.mp4)**
+   and read the case studies in section 6.
 
 ---
 
@@ -137,7 +150,7 @@ flowchart LR
 ├── benchmark/gauges/       9 labelled synthetic staff-gauge frames
 ├── demo/                   judge video and screenshots
 ├── scripts/                benchmark, smoke and recording tools
-└── tests/                  286 pytest + 32 Playwright journeys
+└── tests/                  289 pytest + 32 Playwright journeys
 ```
 
 ## 6. Case studies
@@ -308,7 +321,7 @@ Open <http://127.0.0.1:8099>. With `KOCHI_DEMO=1` in `.env`, the
 Run the tests:
 
 ```bash
-python -m pytest tests -q -p no:cacheprovider --ignore=tests/e2e   # 286 passed
+python -m pytest tests -q -p no:cacheprovider --ignore=tests/e2e   # 289 passed
 python -m playwright install chromium
 python -m pytest tests/e2e -q -p no:cacheprovider                  # 32 passed
 ```
@@ -334,9 +347,13 @@ Known state at release:
   Koyeb) now need a paid plan or a card, and this release ships from GitHub
   only. `render.yaml` is ready for a free Render web service when the repo has a
   host account.
-- The judge film at `demo/kochi-tide-demo.mp4` is 1920×1080, silent, 88 seconds,
-  with burned-in English subtitles, at 25 fps. A true 60 fps take needs a screen
-  recorder on the demo laptop; `scripts/record_demo.py` drives the page.
+- The judge film is
+  **[`docs/demo/kochi-demo-1080p60.mp4`](docs/demo/kochi-demo-1080p60.mp4)**:
+  1920×1080, 60 fps, 90 seconds, silent, with burned-in English subtitles.
+  [docs/demo/README.md](docs/demo/README.md) says which scenes are the real
+  server and which are demo data. The film was recorded before the brief took
+  the vehicle and canal state from the chart, so its PDF page shows an older
+  route line; the app matches the chart now.
 
 ## 11. Design: Swiss Maritime
 
