@@ -183,6 +183,8 @@ h3 {
 }
 
 .sluice-tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 1px 5px;
   background: var(--ink);
   color: var(--paper);
@@ -920,6 +922,18 @@ body[data-mode="squall"] .leaflet-control-zoom {
   .timetable {
     font-size: 13px;
   }
+
+  /* The sonar obstacle select sits next to a 46px button: match it so the
+     native arrow does not cover the option text. */
+  .instrument-row select.field {
+    min-height: 46px;
+    padding: 0 28px 0 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1618,6 +1632,40 @@ body[data-mode="squall"] .leaflet-control-zoom {
 
   .chart-tools {
     padding: var(--sp-2) var(--sp-3);
+  }
+
+  /* Tool buttons are thumb targets on a phone, not desktop chrome. */
+  .btn-tool,
+  .chart-tools .btn {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  /* Two rows on a phone: tag and countdown, then the canal name. */
+  .sluice-bar {
+    align-items: center;
+    row-gap: 6px;
+    padding: 8px 14px;
+  }
+
+  .sluice-tag {
+    order: 1;
+  }
+
+  .sluice-time {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .sluice-label {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  /* Pinch zoom is the phone gesture; the +/- pad just sat on the chart
+     labels in the bottom-right corner. */
+  .leaflet-control-zoom {
+    display: none;
   }
 }
 

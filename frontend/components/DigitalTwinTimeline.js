@@ -221,14 +221,22 @@
       ctx.lineWidth = 1.5;
       ctx.fill();
       ctx.stroke();
-      // A chart names its soundings; the label is part of the mark.
+      // A chart names its soundings; the label is part of the mark. A name
+      // near the right edge is drawn to the left of its mark, so a narrow
+      // phone frame never cuts the last letters off.
+      var label = String(name).toUpperCase();
       ctx.font = "9px ui-monospace, Consolas, monospace";
+      var labelWidth = ctx.measureText(label).width;
+      var labelX = point.x + 7;
+      if (labelX + labelWidth > width - 6) {
+        labelX = Math.max(6, point.x - 7 - labelWidth);
+      }
       ctx.textAlign = "left";
       ctx.lineWidth = 3;
       ctx.strokeStyle = PAPER;
-      ctx.strokeText(String(name).toUpperCase(), point.x + 7, point.y + 3);
+      ctx.strokeText(label, labelX, point.y + 3);
       ctx.fillStyle = INK;
-      ctx.fillText(String(name).toUpperCase(), point.x + 7, point.y + 3);
+      ctx.fillText(label, labelX, point.y + 3);
     });
 
     var vectors = frame.lower.vectors || [];
@@ -285,6 +293,8 @@
       10,
       30
     );
+    // Source line sits under the crest readout, not on the map footer where
+    // the chart stamp and the bottom labels share the same strip.
     ctx.fillStyle = INK_SOFT;
     ctx.fillText(
       (state.source === "local" ? "LOCAL PROJECTION" : "SERVER TWIN") +
@@ -292,7 +302,7 @@
         vectors.length +
         " VECTORS",
       10,
-      height - 8
+      44
     );
   }
 
