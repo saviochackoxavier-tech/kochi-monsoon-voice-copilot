@@ -1,12 +1,15 @@
 """Record the [JUDGE DEMO] from the real page and encode it to MP4.
 
 This captures only the browser page (no desktop), so it is safe to run on a
-machine someone is using.  Playwright's page recorder is fixed at 25 fps; the
-transcript is honest about that.  For a true 60 fps take, capture the same run
-with OBS Studio (1920x1080, 60 fps) while this script drives the browser, or
-run it on a machine with a free screen and `--screen`.
+machine someone is using.  Playwright's page recorder is fixed at 25 fps, so
+this tool makes a quick preview, not the shipped film.
 
-    python scripts/record_demo.py --out demo/kochi-tide-demo.mp4
+The shipped film is `docs/demo/kochi-demo-1080p60.mp4`: 1920x1080, 60 fps,
+90 seconds.  It was not made with this tool.  It was made by stepping the page
+clock forward 1/60 s at a time and capturing one frame per step; the method is
+written up in `docs/demo/README.md`.
+
+    python scripts/record_demo.py --out demo/kochi-demo-preview.mp4
 
 Set FFMPEG if ffmpeg is not on PATH.
 """
@@ -44,7 +47,7 @@ def describe(path: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8099")
-    ap.add_argument("--out", default="demo/kochi-tide-demo.mp4")
+    ap.add_argument("--out", default="demo/kochi-demo-preview.mp4")
     ap.add_argument("--width", type=int, default=1920)
     ap.add_argument("--height", type=int, default=1080)
     ap.add_argument("--lead-in", type=float, default=1.0, help="seconds trimmed from the head")

@@ -4,7 +4,7 @@ Thanks for helping. This project is small and fast-moving. Keep changes tight.
 
 ## Run the tests
 
-Backend (286 tests):
+Backend (289 tests):
 
 ```bash
 python -m venv .venv
