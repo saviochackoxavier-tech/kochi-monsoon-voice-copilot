@@ -121,7 +121,7 @@ Key files: `app/main.py` (routes, WebSocket bridge), `app/routing.py`
 
 ## 5. Tests
 
-Measured on the build machine on 14 December 2026:
+Measured on the build machine on 15 December 2026:
 
 ```
 python -m pytest tests -q -p no:cacheprovider --ignore=tests/e2e   # 289 passed
@@ -157,7 +157,7 @@ These are open gaps, written as they are:
   under the noise floor. It was tuned on synthetic echoes, not on a phone in
   the rain.
 - **The user test is simulated.** Ten scripted profiles ran the real app; they
-  are not real people. 26 of 30 tasks passed. A round with real riders is still
+  are not real people. 25 of 30 tasks passed. A round with real riders is still
   open.
 - **The film has synthetic moments.** The canal backflow and the 24 cm gauge
   reading come from the demo's own server steps (tagged DEMO TELEMETRY on
@@ -184,7 +184,7 @@ the canal backflow and the 24 cm gauge: the hydro-clearance detour, the hazard
 vectors, the sluice countdown and the readings, on one sheet.
 *(film 00:50)*
 
-![Chart after a dry route is plotted](submission/still-1-chart.jpg)
+![Chart showing the hydro-clearance detour](submission/still-1-chart.jpg)
 
 **2. The field instruments.** Panels 07 to 12: voice co-pilot, acoustic watch,
 bucket brigade, gauge vision, hydro-sonar and the digital twin. The scene is on

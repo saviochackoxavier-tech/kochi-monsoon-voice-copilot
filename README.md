@@ -19,9 +19,10 @@ There is no public host. Run the app on your own machine; it needs no key.
 1. Start the server with the [Quickstart](#10-quickstart) and open
    <http://127.0.0.1:8099>.
 2. Press **[JUDGE DEMO]** on the chart. The 90-second scripted walkthrough runs
-   with subtitles: voice route, gauge read, sonar, digital twin and civic brief.
+   with subtitles: scooter limit, canal backflow, staff gauge, detour,
+   timetables, digital twin and civic brief.
 3. After the film, click around the same chart yourself: change the vehicle in
-   panel 04 and watch the route and the advisory change on the same water.
+   panel 01 and watch the route and the advisory change on the same water.
 4. Short on time? Watch the **[90 second demo video](docs/demo/kochi-demo-1080p60.mp4)**
    and read the case studies in section 6.
 
@@ -282,7 +283,7 @@ Ten profiles, five men and five women, aged 19 to 61, tested in a monsoon state.
 | Arjun, 24, male | EV scooter rider | 3 of 3 | Scooter route blocked 3 roads, SUV route blocked 0 on the same chart. Clear answer. |
 | Fathima, 31, female | Auto rickshaw driver | 3 of 3 | Twin gave 10 frames and a crest at MG Road 848 mm at minute 20. |
 | Nithin, 38, male | KSRTC bus driver | 2 of 3 | Aluva is not on the chart, so his real route failed with "not a charted node". Edappally to Kaloor worked. |
-| Anjali, 27, female | Food delivery rider | 3 of 3 | Route plus a 600 character WhatsApp brief in one call. |
+| Anjali, 27, female | Food delivery rider | 3 of 3 | Route plus a 773 character WhatsApp brief in one call. |
 | Rahul, 22, male | Water Metro commuter | 2 of 3 | Water Metro departures worked. High Court is not on the chart, so that stop failed. |
 | Sneha, 34, female | Night-shift nurse | 3 of 3 | Sonar accepted the echo, but the 18 cm pothole at 0.6 m was not flagged: "echo below noise floor". |
 | Vinod, 45, male | Fisherman, Vypin | 3 of 3 | Tide readout names the station and the source. Without the simulation it reads `seeded-baseline` and `degraded: true`. |
@@ -290,7 +291,7 @@ Ten profiles, five men and five women, aged 19 to 61, tested in a monsoon state.
 | Joseph, 61, male | Low vision resident | 2 of 3 | No text size control in the page. `aria-live` is present for the voice answer. |
 | Devika, 19, female | Student, new to Kochi | 2 of 3 | Lowercase names work ("mg road" to "thevara"). The demo subtitles are English only, with no Malayalam text in the page. |
 
-Tasks completed: 26 of 30.
+Tasks completed: 25 of 30.
 
 What the test found and what it means:
 1. Only ten places are on the chart. Aluva and High Court fail, so a rider outside the core city gets nothing. The chart needs more nodes, or a clear "not covered yet" message with the nearest charted place.
