@@ -159,11 +159,13 @@ These are open gaps, written as they are:
 - **The user test is simulated.** Ten scripted profiles ran the real app; they
   are not real people. 26 of 30 tasks passed. A round with real riders is still
   open.
-- **The film has synthetic moments.** The voice scene is local tool mode, the
-  sonar scene uses synthetic echoes through the real endpoint (tagged DEMO
-  TELEMETRY on screen), and the gauge scene uses the QA ingest. The film's PDF
-  page was recorded before the brief fix, so its route line is older than the
-  app's. [docs/demo/README.md](demo/README.md) lists each scene.
+- **The film has synthetic moments.** The canal backflow and the 24 cm gauge
+  reading come from the demo's own server steps (tagged DEMO TELEMETRY on
+  screen), and the gauge goes through the QA ingest. This take does not run the
+  voice session or the sonar chirp. The PDF page is real output from
+  `/api/v1/brief/pdf`, fetched during the take from the same state, so it shows
+  the same detour as the chart. [docs/demo/README.md](demo/README.md) lists
+  each scene.
 - **The 60 fps film is not a screen recording.** Headless Chromium advanced the
   page clock 1/60 s at a time and captured one frame per step.
 
@@ -177,20 +179,22 @@ decision-support aid, not an order. See [DISCLAIMER.md](../DISCLAIMER.md).
 
 ## 8. Three stills from the demo film
 
-**1. The chart after a query.** Edappally to Thevara on an EV scooter: the dry
-route, the hazard vectors, the sluice countdown and the readings, on one sheet.
-*(film 00:20)*
+**1. The chart after the detour.** Edappally to Thevara on an EV scooter, after
+the canal backflow and the 24 cm gauge: the hydro-clearance detour, the hazard
+vectors, the sluice countdown and the readings, on one sheet.
+*(film 00:50)*
 
 ![Chart after a dry route is plotted](submission/still-1-chart.jpg)
 
 **2. The field instruments.** Panels 07 to 12: voice co-pilot, acoustic watch,
-bucket brigade, gauge vision, hydro-sonar and the digital twin. The sonar scene
-carries a **DEMO TELEMETRY** tag, because the echoes are synthetic.
-*(film 00:58)*
+bucket brigade, gauge vision, hydro-sonar and the digital twin. The scene is on
+the gauge step, so the screen carries a **DEMO TELEMETRY** tag.
+*(film 00:35)*
 
 ![Panels 07 to 12 with the demo telemetry tag](submission/still-2-instruments.jpg)
 
-**3. The civic brief.** The PDF that the same snapshot produces: tide, rain,
-route decision, hazard register and the fallback timetable. *(film 01:23)*
+**3. The civic brief.** The PDF that the same state produces: tide, rain,
+route decision, hazard register and the fallback timetable. Its advisory and
+corridor match the chart in still 1. *(film 01:25)*
 
 ![Generated civic hazard brief PDF](submission/still-3-brief.jpg)

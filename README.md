@@ -350,10 +350,9 @@ Known state at release:
 - The judge film is
   **[`docs/demo/kochi-demo-1080p60.mp4`](docs/demo/kochi-demo-1080p60.mp4)**:
   1920×1080, 60 fps, 90 seconds, silent, with burned-in English subtitles.
-  [docs/demo/README.md](docs/demo/README.md) says which scenes are the real
-  server and which are demo data. The film was recorded before the brief took
-  the vehicle and canal state from the chart, so its PDF page shows an older
-  route line; the app matches the chart now.
+  Recorded from the fixed app: the PDF page in the brief scene reports the
+  same detour as the chart. [docs/demo/README.md](docs/demo/README.md) says
+  which scenes are the real server and which are demo data.
 
 ## 11. Design: Swiss Maritime
 
