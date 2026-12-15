@@ -148,7 +148,7 @@ flowchart LR
 │   └── components/         digital twin canvas
 ├── hazard_brief/           ReportLab civic brief
 ├── benchmark/gauges/       9 labelled synthetic staff-gauge frames
-├── demo/                   judge video and screenshots
+├── demo/                   local screenshots (gitignored)
 ├── scripts/                benchmark, smoke and recording tools
 └── tests/                  289 pytest + 32 Playwright journeys
 ```
